@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Family Business Settlement</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root{
+  --g0:#0b2e1a;--g1:#14532d;--g2:#166534;--g3:#16a34a;--g5:#dcfce7;--g6:#f0fdf4;
+  --a0:#78350f;--a1:#d97706;--a2:#fef3c7;
+  --r0:#7f1d1d;--r1:#dc2626;--r2:#fee2e2;
+  --b0:#1e3a5f;--b1:#2563eb;--b2:#dbeafe;
+  --p0:#3b0764;--p1:#7c3aed;--p2:#ede9fe;
+  --ink:#111827;--ink2:#374151;--ink3:#6b7280;--ink4:#9ca3af;
+  --surf:#ffffff;--surf2:#f9fafb;--surf3:#f3f4f6;
+  --brd:rgba(0,0,0,0.08);--brd2:rgba(0,0,0,0.14);
+  --radius:14px;--rsm:9px;--rxs:6px;--tr:0.18s ease;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --ink:#f9fafb;--ink2:#e5e7eb;--ink3:#9ca3af;--ink4:#6b7280;
+    --surf:#1c1c1e;--surf2:#2c2c2e;--surf3:#3a3a3c;
+    --brd:rgba(255,255,255,0.08);--brd2:rgba(255,255,255,0.14);
+    --g5:#052e16;--g6:#022c16;--r2:#3b0000;--a2:#2d1b00;--b2:#0c1a3a;--p2:#200040;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;background:var(--surf2);color:var(--ink);font-size:15px;line-height:1.5}
+.shell{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;background:var(--surf2)}
+.topbar{background:var(--g0);color:#fff;padding:12px 16px 10px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50}
+.topbar-logo{width:36px;height:36px;background:var(--g2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#fff;flex-shrink:0}
+.topbar-info{flex:1}
+.topbar-title{font-size:16px;font-weight:700}
+.topbar-date{font-size:11px;color:rgba(255,255,255,.5);margin-top:1px}
+.icon-btn{width:34px;height:34px;border:none;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center}
+.content{flex:1;overflow-y:auto;padding:12px 12px 90px}
+.bottomnav{background:var(--surf);border-top:0.5px solid var(--brd2);display:flex;position:sticky;bottom:0;z-index:50}
+.bn{flex:1;display:flex;flex-direction:column;align-items:center;padding:9px 0 8px;gap:2px;cursor:pointer;color:var(--ink3);font-size:9.5px;font-weight:600;letter-spacing:.2px;border:none;background:none;text-transform:uppercase;transition:color var(--tr)}
+.bn.active{color:var(--g2)}
+.bn-icon{font-size:23px;line-height:1}
+.page{display:none}.page.active{display:block}
+.card{background:var(--surf);border:0.5px solid var(--brd);border-radius:var(--radius);padding:14px 15px;margin-bottom:10px}
+.card-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin-bottom:10px}
+.hero-card{background:var(--g0);color:#fff;border-radius:var(--radius);padding:20px 16px 16px;margin-bottom:10px}
+.hero-sub{font-size:11px;color:rgba(255,255,255,.5);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.hero-amount{font-size:44px;font-weight:800;letter-spacing:-2px;line-height:1;color:#4ade80;margin-bottom:2px}
+.hero-desc{font-size:12px;color:rgba(255,255,255,.45);margin-bottom:14px}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hero-stat{background:rgba(255,255,255,.08);border-radius:9px;padding:9px 10px}
+.hero-stat-label{font-size:10px;color:rgba(255,255,255,.5);font-weight:600;text-transform:uppercase}
+.hero-stat-val{font-size:18px;font-weight:700;color:#fff;margin-top:1px}
+.hero-stat-val.warn{color:#fbbf24}.hero-stat-val.danger{color:#f87171}
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.metric{background:var(--surf);border:0.5px solid var(--brd);border-radius:var(--rsm);padding:11px 12px}
+.metric-label{font-size:10.5px;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.metric-val{font-size:20px;font-weight:700;letter-spacing:-.5px}
+.metric-val.green{color:var(--g2)}.metric-val.red{color:var(--r1)}.metric-val.blue{color:var(--b1)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+.pill-running{background:#dcfce7;color:#166534}.pill-running::before{content:'*';font-size:10px;animation:blink 1.2s infinite}
+.pill-waiting{background:#fef3c7;color:#92400e}
+.pill-partial{background:#dbeafe;color:#1e40af}
+.pill-settled{background:#dcfce7;color:#14532d}
+.pill-loss{background:#fee2e2;color:#7f1d1d}
+.pill-closed{background:#ede9fe;color:#3b0764}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.bar-wrap{margin:6px 0}
+.bar-row{display:flex;justify-content:space-between;font-size:11px;color:var(--ink3);margin-bottom:4px}
+.bar-track{height:7px;background:var(--surf3);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width .5s ease}
+.bar-green{background:var(--g3)}.bar-amber{background:var(--a1)}.bar-red{background:var(--r1)}
+.proj-card{background:var(--surf);border:0.5px solid var(--brd);border-radius:var(--radius);padding:14px 15px;margin-bottom:8px;cursor:pointer}
+.proj-card:active{border-color:var(--g3)}
+.proj-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+.proj-name{font-weight:700;font-size:15px}
+.proj-meta{font-size:11px;color:var(--ink3);margin-top:2px}
+.proj-amounts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:8px}
+.proj-amt{font-size:12px;color:var(--ink3)}
+.proj-amt strong{display:block;font-size:14px;font-weight:700;color:var(--ink);margin-top:1px}
+.step-flow{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.step{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:var(--rsm)}
+.step-num{width:24px;height:24px;border-radius:50%;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-body{flex:1}
+.step-title{font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:2px}
+.step-val{font-size:22px;font-weight:800;letter-spacing:-.5px;line-height:1}
+.step-sub{font-size:11px;margin-top:3px;opacity:.7}
+.step.ok{background:var(--g5)}.step.ok .step-num{background:var(--g2)}.step.ok .step-val{color:var(--g2)}
+.step.warn{background:var(--a2)}.step.warn .step-num{background:var(--a1)}.step.warn .step-val{color:var(--a0)}
+.step.danger{background:var(--r2)}.step.danger .step-num{background:var(--r1)}.step.danger .step-val{color:var(--r0)}
+.step.neutral{background:var(--surf2)}.step.neutral .step-num{background:var(--ink3)}.step.neutral .step-val{color:var(--ink2)}
+.step.locked{background:var(--surf3);opacity:.5}.step.locked .step-num{background:var(--ink4)}.step.locked .step-val{color:var(--ink3)}
+.partner-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.partner-box{border-radius:var(--rsm);padding:14px 12px;text-align:center}
+.pa-box{background:var(--b2)}.pa-box .p-name{color:var(--b1)}.pa-box .p-amt{color:var(--b1)}
+.pb-box{background:var(--p2)}.pb-box .p-name{color:var(--p1)}.pb-box .p-amt{color:var(--p1)}
+.p-name{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.p-invest{font-size:11px;opacity:.65;margin-bottom:5px}
+.p-amt{font-size:30px;font-weight:800;letter-spacing:-1px;line-height:1}
+.p-note{font-size:10px;opacity:.6;margin-top:4px}
+.form-group{margin-bottom:10px}
+.form-label{font-size:12px;font-weight:700;color:var(--ink2);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.3px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--brd2);border-radius:var(--rsm);font-size:15px;font-family:inherit;background:var(--surf);color:var(--ink);-webkit-appearance:none}
+input:focus,select:focus{outline:none;border-color:var(--g3);box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+.input-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.live-panel{background:var(--g0);border-radius:var(--radius);padding:14px 15px;margin:12px 0;color:#fff}
+.lp-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.5);margin-bottom:10px}
+.lp-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:13px;border-bottom:0.5px solid rgba(255,255,255,.08)}
+.lp-row:last-child{border-bottom:none}
+.lp-label{color:rgba(255,255,255,.65)}
+.lp-val{font-weight:700;color:#fff}
+.lp-val.green{color:#4ade80}.lp-val.amber{color:#fbbf24}.lp-val.red{color:#f87171}
+.lp-split{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:0.5px solid rgba(255,255,255,.12)}
+.lp-partner{background:rgba(255,255,255,.08);border-radius:9px;padding:10px 12px;text-align:center}
+.lp-partner-name{font-size:10px;font-weight:700;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:2px}
+.lp-partner-amt{font-size:26px;font-weight:800;letter-spacing:-1px;color:#4ade80}
+.lp-partner-sub{font-size:10px;color:rgba(255,255,255,.4);margin-top:3px;line-height:1.5}
+.lp-formula{background:rgba(255,255,255,.06);border-radius:9px;padding:11px 12px;margin-top:10px;font-size:12px;line-height:1.9}
+.lp-formula-title{color:rgba(255,255,255,.4);margin-bottom:4px;font-weight:700;text-transform:uppercase;font-size:10px;letter-spacing:.4px}
+.lp-formula-line{color:#aaa}
+.lp-formula-result{color:#4ade80;border-top:0.5px solid rgba(255,255,255,.12);margin-top:6px;padding-top:6px;font-weight:700;font-size:13px}
+.lp-pending-box{background:rgba(220,38,38,.2);border-radius:8px;padding:8px 10px;margin-top:8px;text-align:center;font-size:12px;font-weight:700;color:#fca5a5}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:var(--rsm);border:none;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit;transition:all var(--tr)}
+.btn-full{width:100%;margin-bottom:8px}
+.btn-primary{background:var(--g2);color:#fff}
+.btn-secondary{background:var(--surf3);color:var(--ink2);border:0.5px solid var(--brd2)}
+.btn-danger{background:var(--r1);color:#fff}
+.btn-outline{background:transparent;color:var(--g2);border:1.5px solid var(--g2)}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:var(--rxs)}
+.btn-amber{background:#b45309;color:#fff}
+.exp-list{display:flex;flex-direction:column;gap:5px;margin:6px 0}
+.exp-item{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:var(--surf2);border-radius:var(--rxs)}
+.exp-info{flex:1}
+.exp-name{font-size:13px;font-weight:600}
+.exp-meta{font-size:11px;color:var(--ink3);margin-top:1px}
+.exp-del{background:none;border:none;cursor:pointer;color:var(--r1);font-size:16px;padding:2px 6px}
+.notice{border-radius:var(--rxs);padding:10px 12px;font-size:13px;font-weight:600;margin:8px 0;display:flex;align-items:flex-start;gap:8px}
+.notice-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.notice.warn{background:var(--a2);color:var(--a0)}
+.notice.success{background:var(--g5);color:var(--g0)}
+.notice.danger{background:var(--r2);color:var(--r0)}
+.notice.info{background:var(--b2);color:var(--b0)}
+.tab-row{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px}
+.tab{padding:6px 14px;border-radius:20px;border:0.5px solid var(--brd2);background:var(--surf);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;color:var(--ink3);transition:all var(--tr)}
+.tab.active{background:var(--g2);color:#fff;border-color:var(--g2)}
+.search-wrap{position:relative;margin-bottom:10px}
+.search-wrap input{padding-left:36px}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink4);font-size:16px;pointer-events:none}
+.sum-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13px}
+.sum-row+.sum-row{border-top:0.5px solid var(--brd)}
+.sum-row .lbl{color:var(--ink3)}
+.sum-row .val{font-weight:700;color:var(--ink)}
+.sum-row .val.green{color:var(--g2)}.sum-row .val.red{color:var(--r1)}.sum-row .val.amber{color:var(--a1)}
+.sum-total{background:var(--surf2);border-radius:var(--rxs);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.sum-total .lbl{font-weight:700;font-size:14px}
+.sum-total .val{font-weight:800;font-size:18px;color:var(--g2)}
+.pay-methods{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.pay-chip{padding:6px 14px;border-radius:20px;border:1px solid var(--brd2);background:var(--surf);font-size:12px;font-weight:700;cursor:pointer;color:var(--ink3);transition:all var(--tr)}
+.pay-chip.active{background:var(--g2);color:#fff;border-color:var(--g2)}
+.tl-item{display:flex;gap:10px;cursor:pointer;margin-bottom:0}
+.tl-dot-col{display:flex;flex-direction:column;align-items:center;padding-bottom:12px}
+.tl-dot{width:11px;height:11px;border-radius:50%;background:var(--g3);flex-shrink:0;margin-top:4px}
+.tl-dot.loss{background:var(--r1)}.tl-dot.closed{background:var(--p1)}.tl-dot.partial{background:var(--b1)}
+.tl-line{width:1.5px;background:var(--brd2);flex:1;margin-top:4px}
+.tl-content{flex:1;padding-bottom:12px}
+.tl-name{font-weight:700;font-size:14px}
+.tl-date{font-size:11px;color:var(--ink3);margin-top:1px}
+.tl-row{display:flex;gap:12px;margin-top:5px;font-size:11px;color:var(--ink3);flex-wrap:wrap}
+.section-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--ink3);margin:14px 0 8px}
+.divider{height:0.5px;background:var(--brd);margin:14px 0}
+.muted{color:var(--ink3);font-size:12px}
+.empty{text-align:center;padding:36px 20px;color:var(--ink3)}
+.empty-icon{font-size:40px;margin-bottom:8px;opacity:.35}
+.empty-title{font-size:16px;font-weight:700;margin-bottom:3px;color:var(--ink2)}
+.empty-sub{font-size:13px}
+.run-bal{background:var(--surf);border:0.5px solid var(--brd);border-radius:var(--radius);overflow:hidden;margin-bottom:10px}
+.run-bal-head{background:var(--g0);padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+.rbl{font-size:11px;color:rgba(255,255,255,.5);text-transform:uppercase;font-weight:700}
+.rbv{font-size:15px;font-weight:800;color:#4ade80}
+.run-bal-body{display:grid;grid-template-columns:1fr 1fr}
+.rbs{padding:12px 14px}
+.rbs+.rbs{border-left:0.5px solid var(--brd)}
+.rbs-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;margin-bottom:3px}
+.rbs-amt{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.rbs-sub{font-size:10px;opacity:.55;margin-top:2px}
+.backup-banner{background:var(--a2);border-radius:var(--rsm);padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.day-close-banner{background:var(--g0);color:#fff;border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.draft-banner{background:var(--a2);border-radius:var(--rsm);padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.fab{position:fixed;bottom:72px;right:50%;transform:translateX(calc(50% + 190px - 68px));width:56px;height:56px;background:var(--g2);border:none;border-radius:50%;color:#fff;font-size:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(22,101,52,.4);z-index:49}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surf);border-radius:22px 22px 0 0;width:100%;max-width:430px;max-height:92vh;overflow-y:auto;padding:18px 16px 32px;animation:slideUp .22s ease}
+@keyframes slideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-handle{width:36px;height:4px;background:var(--brd2);border-radius:2px;margin:0 auto 16px;cursor:pointer}
+.modal-title{font-size:19px;font-weight:800;margin-bottom:14px}
+.chart-wrap{position:relative;width:100%;height:200px;margin:8px 0}
+.inv-row-box{background:var(--surf2);border-radius:var(--rxs);padding:10px;margin-bottom:6px}
+#toast-box{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);z-index:999;pointer-events:none;width:calc(100% - 32px);max-width:398px;display:none}
+#toast-inner{background:var(--g0);color:#fff;border-radius:10px;padding:12px 16px;font-size:14px;font-weight:600;text-align:center}
+</style>
+</head>
+<body>
+<div class="shell">
+<div class="topbar">
+  <div class="topbar-logo">Rs</div>
+  <div class="topbar-info">
+    <div class="topbar-title">Family Settlement</div>
+    <div class="topbar-date" id="today-label"></div>
+  </div>
+  <button class="icon-btn" onclick="openBackup()">Bk</button>
+</div>
+<div class="content">
+  <div class="page active" id="page-home">
+    <div id="home-hero"></div>
+    <div id="home-running-balance"></div>
+    <div id="home-today-projects"></div>
+    <div id="home-pending-list"></div>
+  </div>
+  <div class="page" id="page-projects">
+    <div class="search-wrap">
+      <span class="search-icon">S</span>
+      <input type="text" id="proj-search" placeholder="Search projects..." oninput="renderProjects()">
+    </div>
+    <div class="tab-row" id="status-filter-tabs">
+      <div class="tab active" onclick="setFilter('all',this)">All</div>
+      <div class="tab" onclick="setFilter('Running',this)">Running</div>
+      <div class="tab" onclick="setFilter('Waiting Payment',this)">Waiting</div>
+      <div class="tab" onclick="setFilter('Partially Settled',this)">Partial</div>
+      <div class="tab" onclick="setFilter('Fully Settled',this)">Settled</div>
+      <div class="tab" onclick="setFilter('Loss',this)">Loss</div>
+      <div class="tab" onclick="setFilter('Closed',this)">Closed</div>
+    </div>
+    <div id="projects-list"></div>
+  </div>
+  <div class="page" id="page-analytics">
+    <div class="section-title">This month</div>
+    <div class="metrics-grid" id="analytics-summary"></div>
+    <div class="card">
+      <div class="card-label">Investment vs Received (14 days)</div>
+      <div class="chart-wrap"><canvas id="chart-trend"></canvas></div>
+      <div style="display:flex;gap:14px;font-size:11px;color:var(--ink3);margin-top:4px">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#93c5fd;display:inline-block"></span>Invested</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#4ade80;display:inline-block"></span>Received</span>
+      </div>
+    </div>
+    <div class="section-title">Top projects</div>
+    <div id="top-projects"></div>
+  </div>
+  <div class="page" id="page-history">
+    <div class="search-wrap">
+      <span class="search-icon">S</span>
+      <input type="text" id="hist-search" placeholder="Search history..." oninput="renderHistory()">
+    </div>
+    <div class="tab-row">
+      <div class="tab active" onclick="setHistFilter('all',this)">All</div>
+      <div class="tab" onclick="setHistFilter('today',this)">Today</div>
+      <div class="tab" onclick="setHistFilter('week',this)">This Week</div>
+      <div class="tab" onclick="setHistFilter('month',this)">This Month</div>
+      <div class="tab" onclick="setHistFilter('closed',this)">Closed Days</div>
+    </div>
+    <div id="daily-close-history"></div>
+    <div id="history-timeline"></div>
+  </div>
+</div>
+<div class="bottomnav">
+  <button class="bn active" onclick="switchPage('home',this)"><span class="bn-icon">H</span>Home</button>
+  <button class="bn" onclick="switchPage('projects',this)"><span class="bn-icon">P</span>Projects</button>
+  <button class="bn" onclick="switchPage('analytics',this)"><span class="bn-icon">A</span>Analytics</button>
+  <button class="bn" onclick="switchPage('history',this)"><span class="bn-icon">L</span>History</button>
+</div>
+<button class="fab" id="fab-btn" onclick="openNewProject()">+</button>
+<div id="fab-draft-badge" style="display:none;position:fixed;bottom:130px;right:50%;transform:translateX(calc(50% + 190px - 68px));background:#d97706;color:#fff;border-radius:12px;padding:4px 10px;font-size:11px;font-weight:700;z-index:48">Draft</div>
+</div>
+
+<!-- NEW PROJECT MODAL -->
+<div class="modal-overlay" id="modal-new-project">
+<div class="modal">
+  <div class="modal-handle" onclick="closeModal('modal-new-project')"></div>
+  <div class="modal-title">New Project</div>
+  <div class="form-group">
+    <label class="form-label">Project name</label>
+    <input type="text" id="np-name" placeholder="e.g. Sharma House Wiring" oninput="liveCalc();saveDraft()">
+  </div>
+  <div class="input-row">
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input type="date" id="np-date" onchange="saveDraft()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Work value (Rs)</label>
+      <input type="number" id="np-value" placeholder="20000" min="0" oninput="autoFinalPayment();liveCalc();saveDraft()">
+    </div>
+  </div>
+  <div class="divider"></div>
+  <div class="section-title">Customer money received</div>
+  <div class="input-row">
+    <div class="form-group">
+      <label class="form-label">Customer advance (Rs)</label>
+      <input type="number" id="np-advance" placeholder="0" min="0" oninput="autoFinalPayment();liveCalc();saveDraft()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Final payment (Rs) <span style="background:var(--g5);color:var(--g2);font-size:9px;font-weight:700;padding:1px 5px;border-radius:8px;text-transform:none;vertical-align:middle">AUTO</span></label>
+      <input type="number" id="np-final-payment" placeholder="Work value - Advance" min="0" oninput="liveCalc();saveDraft()" id="np-final-payment">
+    </div>
+  </div>
+  <div class="form-group">
+    <label class="form-label">Spent on materials from advance (Rs) <span style="color:var(--ink3);font-size:10px;text-transform:none;font-weight:400">leave blank = fully spent</span></label>
+    <input type="number" id="np-advance-spent" placeholder="Leave blank if all advance spent on materials" min="0" oninput="liveCalc();saveDraft()">
+  </div>
+  <div class="divider"></div>
+  <div class="section-title">Partner names</div>
+  <div class="input-row">
+    <div class="form-group">
+      <label class="form-label">Partner A</label>
+      <input type="text" id="np-pa-name" placeholder="Raju" value="Partner A" oninput="liveCalc();saveDraft()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Partner B</label>
+      <input type="text" id="np-pb-name" placeholder="Suresh" value="Partner B" oninput="liveCalc();saveDraft()">
+    </div>
+  </div>
+  <div class="section-title">Partner A investments</div>
+  <div id="pa-inv-list"></div>
+  <button class="btn btn-secondary btn-sm" onclick="addInvRow('A')" style="margin-bottom:8px">+ Add A entry</button>
+  <div class="section-title">Partner B investments</div>
+  <div id="pb-inv-list"></div>
+  <button class="btn btn-secondary btn-sm" onclick="addInvRow('B')" style="margin-bottom:8px">+ Add B entry</button>
+  <div class="section-title">Extra expenses (business)</div>
+  <div id="new-exp-list"></div>
+  <div class="input-row" style="margin-bottom:6px">
+    <select id="exp-cat-input" onchange="syncExpCat()">
+      <option value="">-- Select category --</option>
+      <option>Welding Rods</option><option>Machine Repair</option><option>Transport</option>
+      <option>Fuel</option><option>Labour</option><option>Materials</option>
+      <option>Tools</option><option>Tea / Food</option><option>Electricity</option><option>Other</option>
+    </select>
+    <input type="text" id="exp-item-input" placeholder="Or type custom name">
+  </div>
+  <div class="input-row" style="margin-bottom:8px">
+    <input type="number" id="exp-amt-input" placeholder="Rs Amount" min="0">
+    <select id="exp-by-input">
+      <option value="both">Both paid (50/50)</option>
+      <option value="A">A paid full</option>
+      <option value="B">B paid full</option>
+    </select>
+  </div>
+  <button class="btn btn-secondary btn-full" onclick="addExpenseRow()">+ Add Expense</button>
+  <div class="divider"></div>
+  <div class="section-title">Mid-project withdrawals</div>
+  <div class="input-row">
+    <div class="form-group">
+      <label class="form-label">A withdrew (Rs)</label>
+      <input type="number" id="np-pa-drawn" placeholder="0" min="0" oninput="liveCalc();saveDraft()">
+    </div>
+    <div class="form-group">
+      <label class="form-label">B withdrew (Rs)</label>
+      <input type="number" id="np-pb-drawn" placeholder="0" min="0" oninput="liveCalc();saveDraft()">
+    </div>
+  </div>
+  <div id="live-calc-panel"></div>
+  <button class="btn btn-primary btn-full" id="create-proj-btn" onclick="editingProjectIdx>=0?saveEditProject():createProject()">Create Project</button>
+  <button class="btn btn-amber btn-full" onclick="clearDraft()">Clear All and Start Fresh</button>
+  <button class="btn btn-secondary btn-full" onclick="closeModal('modal-new-project')">Cancel</button>
+</div>
+</div>
+
+<!-- PROJECT DETAIL MODAL -->
+<div class="modal-overlay" id="modal-project-detail">
+<div class="modal">
+  <div class="modal-handle" onclick="closeModal('modal-project-detail')"></div>
+  <div id="proj-detail-content"></div>
+</div>
+</div>
+
+<!-- ADD PAYMENT MODAL -->
+<div class="modal-overlay" id="modal-add-payment">
+<div class="modal">
+  <div class="modal-handle" onclick="closeModal('modal-add-payment')"></div>
+  <div class="modal-title">Add Customer Payment</div>
+  <div class="form-group">
+    <label class="form-label">Amount (Rs)</label>
+    <input type="number" id="pay-amount" placeholder="5000" min="0">
+  </div>
+  <div class="section-title">Payment method</div>
+  <div class="pay-methods">
+    <div class="pay-chip active" onclick="setPayMethod('Cash',this)">Cash</div>
+    <div class="pay-chip" onclick="setPayMethod('UPI',this)">UPI</div>
+    <div class="pay-chip" onclick="setPayMethod('Bank',this)">Bank Transfer</div>
+    <div class="pay-chip" onclick="setPayMethod('Cheque',this)">Cheque</div>
+  </div>
+  <div class="form-group" style="margin-top:10px">
+    <label class="form-label">Note (optional)</label>
+    <input type="text" id="pay-note" placeholder="e.g. Partial, Final payment">
+  </div>
+  <input type="hidden" id="pay-proj-idx">
+  <button class="btn btn-primary btn-full" onclick="submitPayment()">Add Payment</button>
+  <button class="btn btn-secondary btn-full" onclick="closeModal('modal-add-payment')">Cancel</button>
+</div>
+</div>
+
+<!-- BACKUP MODAL -->
+<div class="modal-overlay" id="modal-backup">
+<div class="modal">
+  <div class="modal-handle" onclick="closeModal('modal-backup')"></div>
+  <div class="modal-title">Backup and Restore</div>
+  <div class="notice info"><span class="notice-icon">i</span>Export regularly to protect your business data.</div>
+  <button class="btn btn-primary btn-full" onclick="exportData()">Export JSON backup</button>
+  <button class="btn btn-secondary btn-full" onclick="exportCSV()">Export CSV for Excel</button>
+  <div class="divider"></div>
+  <button class="btn btn-outline btn-full" onclick="document.getElementById('import-file').click()">Restore from JSON</button>
+  <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+  <button class="btn btn-secondary btn-full" onclick="closeModal('modal-backup')">Close</button>
+</div>
+</div>
+
+<div id="toast-box"><div id="toast-inner"></div></div>
+
+<script>
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+var DB = { projects: [], closedDays: [], lastBackup: null };
+var invA = [{}], invB = [{}], expenses = [];
+var payMethod = 'Cash';
+var statusFilter = 'all';
+var histFilter = 'all';
+var trendChart = null;
+var DRAFT_KEY = 'fbs_draft_v3';
+
+// ══════════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════════
+function saveDB() {
+  try { localStorage.setItem('fbs_db_v3', JSON.stringify(DB)); }
+  catch(e) { toast('Storage full! Please export backup.', 'danger'); }
+}
+function loadDB() {
+  try {
+    var raw = localStorage.getItem('fbs_db_v3');
+    if (raw) { var d = JSON.parse(raw); DB.projects = d.projects||[]; DB.closedDays = d.closedDays||[]; DB.lastBackup = d.lastBackup||null; }
+  } catch(e) {}
+}
+
+// ══════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════
+function fmt(n) {
+  n = Math.round(n || 0);
+  return 'Rs ' + n.toLocaleString('en-IN');
+}
+function fmtDate(d) {
+  if (!d) return '';
+  try { return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'}); }
+  catch(e) { return d; }
+}
+function today() { return new Date().toISOString().slice(0, 10); }
+
+// ══════════════════════════════════════════════
+// SETTLEMENT ENGINE
+//
+// FORMULA:
+//   advance       = customer gave upfront
+//   advanceSpent  = how much of advance went on materials
+//   finalPayment  = customer payments after project
+//   totalReceived = advance + finalPayment
+//   availPool     = totalReceived - advanceSpent  (available for partners)
+//   partnerInv    = A's investment + B's investment
+//   totalExp      = sum of all business expenses
+//
+//   leftover = availPool - partnerInv - totalExp
+//   split    = leftover / 2  (equal always)
+//
+//   Expense adjustment:
+//     if A paid more than their half -> A gets extra, B owes
+//     if B paid more than their half -> B gets extra, A owes
+// ══════════════════════════════════════════════
+function calcSettlement(p) {
+  var exps = p.expenses || [];
+  var paInv = (p.investmentsA || []).reduce(function(s,i){ return s + (+i.amt||0); }, 0);
+  var pbInv = (p.investmentsB || []).reduce(function(s,i){ return s + (+i.amt||0); }, 0);
+  var partnerInv = paInv + pbInv;
+
+  var totalExp = exps.reduce(function(s,e){ return s + (+e.amt||0); }, 0);
+  var expPaidA = exps.reduce(function(s,e){
+    if (e.by === 'A') return s + (+e.amt||0);
+    if (e.by === 'both') return s + (+e.amt||0) / 2;
+    return s;
+  }, 0);
+  var expPaidB = exps.reduce(function(s,e){
+    if (e.by === 'B') return s + (+e.amt||0);
+    if (e.by === 'both') return s + (+e.amt||0) / 2;
+    return s;
+  }, 0);
+  var expShareEach = totalExp / 2;
+  var expReimbA = expPaidA - expShareEach;
+  var expReimbB = expPaidB - expShareEach;
+
+  var advance = +p.advance || 0;
+  var advanceSpent = (p.advanceSpent !== null && p.advanceSpent !== '' && p.advanceSpent !== undefined)
+    ? Math.min(+p.advanceSpent || 0, advance) : advance;
+  var unusedAdvance = advance - advanceSpent;
+  var directPayments = (p.payments || []).reduce(function(s,pay){ return s + (+pay.amt||0); }, 0);
+
+  var totalReceived = advance + directPayments;
+  var availPool = Math.max(0, totalReceived - advanceSpent);
+  var pendingRecovery = Math.max(0, partnerInv - availPool);
+  var recoveredFull = availPool >= partnerInv;
+  var afterInvReturn = Math.max(0, availPool - partnerInv);
+  var leftover = Math.max(0, afterInvReturn - totalExp);
+  var totalInv = partnerInv + totalExp;
+
+  var paInvReturn, pbInvReturn;
+  if (partnerInv === 0) {
+    paInvReturn = 0; pbInvReturn = 0;
+  } else if (recoveredFull) {
+    paInvReturn = paInv; pbInvReturn = pbInv;
+  } else {
+    var ratio = availPool / partnerInv;
+    paInvReturn = paInv * ratio; pbInvReturn = pbInv * ratio;
+  }
+
+  var paExpAdj = recoveredFull ? expReimbA : 0;
+  var pbExpAdj = recoveredFull ? expReimbB : 0;
+  var paLeftover = recoveredFull ? leftover / 2 : 0;
+  var pbLeftover = recoveredFull ? leftover / 2 : 0;
+  var paFinal = Math.max(0, paInvReturn + paLeftover + paExpAdj - (+p.withdrawnA||0));
+  var pbFinal = Math.max(0, pbInvReturn + pbLeftover + pbExpAdj - (+p.withdrawnB||0));
+
+  return {
+    paInv: paInv, pbInv: pbInv, partnerInv: partnerInv, totalInv: totalInv,
+    totalExp: totalExp, expPaidA: expPaidA, expPaidB: expPaidB,
+    expShareEach: expShareEach, expReimbA: expReimbA, expReimbB: expReimbB,
+    advance: advance, advanceSpent: advanceSpent, unusedAdvance: unusedAdvance,
+    directPayments: directPayments, totalReceived: totalReceived, availPool: availPool,
+    pendingRecovery: pendingRecovery, leftover: leftover, recoveredFull: recoveredFull,
+    paInvReturn: paInvReturn, pbInvReturn: pbInvReturn,
+    paExpAdj: paExpAdj, pbExpAdj: pbExpAdj,
+    paLeftover: paLeftover, pbLeftover: pbLeftover,
+    paFinal: paFinal, pbFinal: pbFinal
+  };
+}
+
+function getStatus(p) {
+  if (p.closed) return 'Closed';
+  if (p.isLoss) return 'Loss';
+  var c = calcSettlement(p);
+  if (c.partnerInv === 0 && c.totalReceived === 0) return 'Running';
+  if (c.totalReceived === 0) return 'Waiting Payment';
+  if (!c.recoveredFull) return 'Partially Settled';
+  return 'Fully Settled';
+}
+
+function pillClass(s) {
+  var map = {'Running':'pill-running','Waiting Payment':'pill-waiting','Partially Settled':'pill-partial','Fully Settled':'pill-settled','Loss':'pill-loss','Closed':'pill-closed'};
+  return map[s] || 'pill-waiting';
+}
+
+// ══════════════════════════════════════════════
+// AUTO FINAL PAYMENT
+// Final payment = Work value - Customer advance
+// Only auto-fills if user has not manually edited it
+// ══════════════════════════════════════════════
+var finalPaymentManuallyEdited = false;
+
+function autoFinalPayment() {
+  var val = +document.getElementById('np-value').value || 0;
+  var adv = +document.getElementById('np-advance').value || 0;
+  var fp = document.getElementById('np-final-payment');
+  if (!finalPaymentManuallyEdited) {
+    var auto = Math.max(0, val - adv);
+    fp.value = auto > 0 ? auto : '';
+    fp.style.background = 'var(--g6)';
+    fp.style.borderColor = 'var(--g3)';
+  }
+}
+
+// Track when user manually types in final payment
+document.addEventListener('DOMContentLoaded', function() {
+  var fp = document.getElementById('np-final-payment');
+  if (fp) {
+    fp.addEventListener('input', function() {
+      finalPaymentManuallyEdited = true;
+      fp.style.background = '';
+      fp.style.borderColor = '';
+    });
+  }
+});
+
+// ══════════════════════════════════════════════
+// EDIT PROJECT
+// ══════════════════════════════════════════════
+var editingProjectIdx = -1;
+
+function openEditProject(idx) {
+  var p = DB.projects[idx];
+  editingProjectIdx = idx;
+  finalPaymentManuallyEdited = true; // don't auto-overwrite when editing
+
+  // Load all fields
+  document.getElementById('np-name').value = p.name || '';
+  document.getElementById('np-date').value = p.date || today();
+  document.getElementById('np-value').value = p.value || '';
+  document.getElementById('np-advance').value = p.advance || '';
+  document.getElementById('np-advance-spent').value = (p.advanceSpent !== null && p.advanceSpent !== undefined) ? p.advanceSpent : '';
+  document.getElementById('np-pa-name').value = p.paName || 'Partner A';
+  document.getElementById('np-pb-name').value = p.pbName || 'Partner B';
+  document.getElementById('np-pa-drawn').value = p.withdrawnA || '';
+  document.getElementById('np-pb-drawn').value = p.withdrawnB || '';
+
+  // Load investments
+  invA = (p.investmentsA && p.investmentsA.length) ? p.investmentsA.map(function(i){ return {amt:i.amt,note:i.note||'',time:i.time||''}; }) : [{}];
+  invB = (p.investmentsB && p.investmentsB.length) ? p.investmentsB.map(function(i){ return {amt:i.amt,note:i.note||'',time:i.time||''}; }) : [{}];
+  expenses = (p.expenses || []).slice();
+
+  // Final payment = sum of all payments
+  var totalPaid = (p.payments || []).reduce(function(s,pay){ return s+(+pay.amt||0); }, 0);
+  document.getElementById('np-final-payment').value = totalPaid || '';
+
+  renderInvRows('A'); renderInvRows('B'); renderExpRows();
+  liveCalc();
+
+  // Change modal title and button
+  document.querySelector('#modal-new-project .modal-title').textContent = 'Edit Project';
+  document.getElementById('create-proj-btn').textContent = 'Save Changes';
+
+  closeModal('modal-project-detail');
+  openModal('modal-new-project');
+}
+
+function saveEditProject() {
+  var name = document.getElementById('np-name').value.trim();
+  if (!name) { toast('Project name is required', 'warn'); return; }
+
+  var p = DB.projects[editingProjectIdx];
+  var advance = +document.getElementById('np-advance').value || 0;
+  var advSpentRaw = document.getElementById('np-advance-spent').value;
+  var finalPay = +document.getElementById('np-final-payment').value || 0;
+
+  // Update all fields except payments (payments managed separately via Add Payment)
+  p.name = name;
+  p.date = document.getElementById('np-date').value || today();
+  p.value = +document.getElementById('np-value').value || 0;
+  p.advance = advance;
+  p.advanceSpent = advSpentRaw !== '' ? +advSpentRaw : null;
+  p.paName = document.getElementById('np-pa-name').value.trim() || 'Partner A';
+  p.pbName = document.getElementById('np-pb-name').value.trim() || 'Partner B';
+  p.investmentsA = invA.filter(function(i){ return +i.amt > 0; }).map(function(i){ return {amt:+i.amt,note:i.note||'',time:i.time||''}; });
+  p.investmentsB = invB.filter(function(i){ return +i.amt > 0; }).map(function(i){ return {amt:+i.amt,note:i.note||'',time:i.time||''}; });
+  p.expenses = expenses.slice();
+  p.withdrawnA = +document.getElementById('np-pa-drawn').value || 0;
+  p.withdrawnB = +document.getElementById('np-pb-drawn').value || 0;
+
+  // Update payments — replace all with single entry matching the final payment total
+  // (preserves individual payment history if no change, else resets to single entry)
+  var existingTotal = (p.payments || []).reduce(function(s,pay){ return s+(+pay.amt||0); }, 0);
+  if (finalPay !== existingTotal) {
+    p.payments = finalPay > 0 ? [{ amt: finalPay, method: 'Cash', note: 'Updated via edit', date: today() }] : [];
+  }
+
+  saveDB();
+  editingProjectIdx = -1;
+
+  // Reset modal title
+  document.querySelector('#modal-new-project .modal-title').textContent = 'New Project';
+  document.getElementById('create-proj-btn').textContent = 'Create Project';
+
+  closeModal('modal-new-project');
+  toast('Project saved!', 'success');
+  renderHome();
+  renderProjects();
+}
+
+// ══════════════════════════════════════════════
+// LIVE CALC
+// ══════════════════════════════════════════════
+function liveCalc() {
+  var advance = +document.getElementById('np-advance').value || 0;
+  var finalPayment = +document.getElementById('np-final-payment').value || 0;
+  var advRaw = document.getElementById('np-advance-spent').value;
+  var advanceSpent = (advRaw !== '') ? Math.min(+advRaw || 0, advance) : advance;
+  var unusedAdvance = advance - advanceSpent;
+  var paName = document.getElementById('np-pa-name').value || 'Partner A';
+  var pbName = document.getElementById('np-pb-name').value || 'Partner B';
+
+  var paInv = invA.reduce(function(s,i){ return s + (+i.amt||0); }, 0);
+  var pbInv = invB.reduce(function(s,i){ return s + (+i.amt||0); }, 0);
+  var partnerInv = paInv + pbInv;
+
+  var totalExp = expenses.reduce(function(s,e){ return s + (+e.amt||0); }, 0);
+  var expPaidA = expenses.reduce(function(s,e){
+    if(e.by==='A') return s+(+e.amt||0);
+    if(e.by==='both') return s+(+e.amt||0)/2;
+    return s;
+  }, 0);
+  var expPaidB = expenses.reduce(function(s,e){
+    if(e.by==='B') return s+(+e.amt||0);
+    if(e.by==='both') return s+(+e.amt||0)/2;
+    return s;
+  }, 0);
+  var expShareEach = totalExp / 2;
+  var expReimbA = expPaidA - expShareEach;
+  var expReimbB = expPaidB - expShareEach;
+
+  var totalReceived = advance + finalPayment;
+  var availPool = Math.max(0, totalReceived - advanceSpent);
+  var pendingRecovery = Math.max(0, partnerInv - availPool);
+  var recoveredFull = availPool >= partnerInv;
+  var afterInvReturn = Math.max(0, availPool - partnerInv);
+  var leftover = Math.max(0, afterInvReturn - totalExp);
+
+  var paInvReturn = 0, pbInvReturn = 0;
+  if (partnerInv > 0) {
+    if (recoveredFull) { paInvReturn = paInv; pbInvReturn = pbInv; }
+    else { var r = availPool / partnerInv; paInvReturn = paInv*r; pbInvReturn = pbInv*r; }
+  }
+
+  var paExpAdj = recoveredFull ? expReimbA : 0;
+  var pbExpAdj = recoveredFull ? expReimbB : 0;
+  var paLeftover = recoveredFull ? leftover / 2 : 0;
+  var pbLeftover = recoveredFull ? leftover / 2 : 0;
+  var paDrawn = +document.getElementById('np-pa-drawn').value || 0;
+  var pbDrawn = +document.getElementById('np-pb-drawn').value || 0;
+  var paFinal = Math.max(0, paInvReturn + paLeftover + paExpAdj - paDrawn);
+  var pbFinal = Math.max(0, pbInvReturn + pbLeftover + pbExpAdj - pbDrawn);
+
+  var el = document.getElementById('live-calc-panel');
+  if (partnerInv === 0 && totalExp === 0 && totalReceived === 0) { el.innerHTML = ''; return; }
+
+  var expAdjNote = '';
+  if (totalExp > 0 && recoveredFull) {
+    expAdjNote = '<div style="margin-top:6px;font-size:11px;padding:6px 8px;background:rgba(255,255,255,.06);border-radius:6px">'
+      + paName + ': ' + (paExpAdj >= 0 ? '+' : '') + fmt(paExpAdj)
+      + ' &nbsp;|&nbsp; ' + pbName + ': ' + (pbExpAdj >= 0 ? '+' : '') + fmt(pbExpAdj)
+      + '</div>';
+  }
+
+  el.innerHTML = '<div class="live-panel">'
+    + '<div class="lp-title">Live Calculation</div>'
+    + '<div class="lp-row"><span class="lp-label">Customer advance</span><span class="lp-val">' + fmt(advance) + '</span></div>'
+    + '<div class="lp-row"><span class="lp-label">Spent on materials</span><span class="lp-val">' + fmt(advanceSpent) + '</span></div>'
+    + (unusedAdvance > 0 ? '<div class="lp-row"><span class="lp-label" style="color:#4ade80">Unspent advance (profit)</span><span class="lp-val green">+' + fmt(unusedAdvance) + '</span></div>' : '')
+    + '<div class="lp-row"><span class="lp-label">Customer final payment</span><span class="lp-val">' + fmt(finalPayment) + '</span></div>'
+    + '<div class="lp-row" style="border-top:0.5px solid rgba(255,255,255,.2);margin-top:4px;padding-top:8px"><span class="lp-label" style="color:#fff;font-weight:700">Total received</span><span class="lp-val green" style="font-size:16px">' + fmt(totalReceived) + '</span></div>'
+    + '<div style="height:10px"></div>'
+    + '<div class="lp-row"><span class="lp-label">' + paName + ' invested</span><span class="lp-val">' + fmt(paInv) + '</span></div>'
+    + '<div class="lp-row"><span class="lp-label">' + pbName + ' invested</span><span class="lp-val">' + fmt(pbInv) + '</span></div>'
+    + (totalExp > 0 ? '<div class="lp-row"><span class="lp-label" style="color:#fca5a5">Business expenses (split equally)</span><span class="lp-val red">-' + fmt(totalExp) + '</span></div>' : '')
+    + '<div style="height:8px"></div>'
+    + (pendingRecovery > 0
+        ? '<div class="lp-row"><span class="lp-label" style="color:#fca5a5;font-weight:700">Pending recovery</span><span class="lp-val red">' + fmt(pendingRecovery) + '</span></div>'
+        : '<div class="lp-row"><span class="lp-label" style="color:#86efac;font-weight:700">All investments recovered</span><span class="lp-val green">None</span></div>')
+    + '<div class="lp-row"><span class="lp-label">Leftover to split equally</span><span class="lp-val' + (leftover > 0 ? ' green' : '') + '">' + fmt(leftover) + '</span></div>'
+    + (leftover > 0 ? '<div class="lp-row"><span class="lp-label" style="font-weight:700">Divided by 2 equal split</span><span class="lp-val green" style="font-size:15px">' + fmt(leftover/2) + ' each</span></div>' : '')
+    + '<div class="lp-formula">'
+    + '<div class="lp-formula-title">How the split works</div>'
+    + '<div class="lp-formula-line">' + fmt(advance) + ' advance + ' + fmt(finalPayment) + ' payment = ' + fmt(totalReceived) + '</div>'
+    + '<div class="lp-formula-line">- ' + fmt(advanceSpent) + ' materials cost</div>'
+    + '<div class="lp-formula-line">- ' + fmt(partnerInv) + ' partner investments returned</div>'
+    + (totalExp > 0 ? '<div class="lp-formula-line">- ' + fmt(totalExp) + ' business expenses (' + fmt(totalExp/2) + ' each)</div>' : '')
+    + '<div class="lp-formula-result">= ' + fmt(leftover) + ' profit divided by 2 = ' + fmt(leftover/2) + ' each</div>'
+    + expAdjNote
+    + '</div>'
+    + '<div style="margin-top:10px;margin-bottom:6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:rgba(255,255,255,.4)">Final payout per partner</div>'
+    + '<div class="lp-split">'
+    + '<div class="lp-partner"><div class="lp-partner-name">' + paName + '</div><div class="lp-partner-amt">' + fmt(paFinal) + '</div>'
+    + '<div class="lp-partner-sub">Inv: ' + fmt(paInvReturn) + '<br>Profit: ' + fmt(paLeftover)
+    + (paExpAdj > 0 ? '<br>+ Exp reimb: ' + fmt(paExpAdj) : paExpAdj < 0 ? '<br>- Exp share: ' + fmt(Math.abs(paExpAdj)) : '')
+    + (paDrawn > 0 ? '<br>- Withdrew: ' + fmt(paDrawn) : '') + '</div></div>'
+    + '<div class="lp-partner"><div class="lp-partner-name">' + pbName + '</div><div class="lp-partner-amt">' + fmt(pbFinal) + '</div>'
+    + '<div class="lp-partner-sub">Inv: ' + fmt(pbInvReturn) + '<br>Profit: ' + fmt(pbLeftover)
+    + (pbExpAdj > 0 ? '<br>+ Exp reimb: ' + fmt(pbExpAdj) : pbExpAdj < 0 ? '<br>- Exp share: ' + fmt(Math.abs(pbExpAdj)) : '')
+    + (pbDrawn > 0 ? '<br>- Withdrew: ' + fmt(pbDrawn) : '') + '</div></div>'
+    + '</div>'
+    + (pendingRecovery > 0
+        ? '<div class="lp-pending-box">Profit split locked - recover ' + fmt(pendingRecovery) + ' first</div>'
+        : leftover === 0
+          ? '<div style="text-align:center;margin-top:8px;font-size:12px;color:rgba(255,255,255,.4)">Break even</div>'
+          : '<div style="text-align:center;margin-top:8px;font-size:12px;color:#86efac;font-weight:700">Equal split applied - ' + fmt(leftover/2) + ' each</div>')
+    + '</div>';
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function switchPage(name, el) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.bn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('page-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  if (name === 'home') renderHome();
+  if (name === 'projects') renderProjects();
+  if (name === 'analytics') renderAnalytics();
+  if (name === 'history') renderHistory();
+}
+
+// ══════════════════════════════════════════════
+// HOME
+// ══════════════════════════════════════════════
+function renderHome() {
+  document.getElementById('today-label').textContent = fmtDate(today());
+  var todayProjs = DB.projects.filter(function(p){ return p.date === today(); });
+  var allOpen = DB.projects.filter(function(p){ return !p.closed; });
+  var todayInv=0, todayRecv=0, totalPending=0, totalLeftover=0;
+  DB.projects.forEach(function(p){
+    var c = calcSettlement(p);
+    if (p.date === today()) { todayInv += c.totalInv; todayRecv += c.totalReceived; }
+    if (!p.closed) { totalPending += c.pendingRecovery; totalLeftover += c.leftover; }
+  });
+
+  var heroEl = document.getElementById('home-hero');
+  if (totalLeftover > 0) {
+    heroEl.innerHTML = '<div class="hero-card">'
+      + '<div class="hero-sub">Total leftover to split now</div>'
+      + '<div class="hero-amount">' + fmt(totalLeftover) + '</div>'
+      + '<div class="hero-desc">' + fmt(totalLeftover/2) + ' each partner (50/50)</div>'
+      + '<div class="hero-grid">'
+      + '<div class="hero-stat"><div class="hero-stat-label">Today received</div><div class="hero-stat-val">' + fmt(todayRecv) + '</div></div>'
+      + '<div class="hero-stat"><div class="hero-stat-label">Today invested</div><div class="hero-stat-val">' + fmt(todayInv) + '</div></div>'
+      + '<div class="hero-stat"><div class="hero-stat-label">Pending recovery</div><div class="hero-stat-val' + (totalPending>0?' warn':'') + '">' + fmt(totalPending) + '</div></div>'
+      + '<div class="hero-stat"><div class="hero-stat-label">Open projects</div><div class="hero-stat-val">' + allOpen.length + '</div></div>'
+      + '</div></div>';
+  } else {
+    heroEl.innerHTML = '<div class="hero-card">'
+      + '<div class="hero-sub">Today\'s business</div>'
+      + '<div class="hero-amount">' + fmt(todayRecv) + '</div>'
+      + '<div class="hero-desc">Received &middot; Invested ' + fmt(todayInv) + '</div>'
+      + '<div class="hero-grid">'
+      + '<div class="hero-stat"><div class="hero-stat-label">Pending recovery</div><div class="hero-stat-val' + (totalPending>0?' danger':'') + '">' + fmt(totalPending) + '</div></div>'
+      + '<div class="hero-stat"><div class="hero-stat-label">Open projects</div><div class="hero-stat-val">' + allOpen.length + '</div></div>'
+      + '<div class="hero-stat"><div class="hero-stat-label">Today projects</div><div class="hero-stat-val">' + todayProjs.length + '</div></div>'
+      + '<div class="hero-stat"><div class="hero-stat-label">Closed</div><div class="hero-stat-val">' + DB.projects.filter(function(p){return p.closed;}).length + '</div></div>'
+      + '</div></div>';
+  }
+
+  var paBalance=0, pbBalance=0;
+  DB.projects.forEach(function(p){ var c=calcSettlement(p); paBalance+=c.paFinal; pbBalance+=c.pbFinal; });
+  var runEl = document.getElementById('home-running-balance');
+  if (DB.projects.length > 0) {
+    var paN = DB.projects[0].paName || 'Partner A';
+    var pbN = DB.projects[0].pbName || 'Partner B';
+    runEl.innerHTML = '<div class="run-bal"><div class="run-bal-head"><div class="rbl">Running balance</div><div class="rbv">' + fmt(paBalance+pbBalance) + '</div></div>'
+      + '<div class="run-bal-body">'
+      + '<div class="rbs"><div class="rbs-label" style="color:var(--b1)">' + paN + '</div><div class="rbs-amt" style="color:var(--b1)">' + fmt(paBalance) + '</div><div class="rbs-sub">Total owed</div></div>'
+      + '<div class="rbs"><div class="rbs-label" style="color:var(--p1)">' + pbN + '</div><div class="rbs-amt" style="color:var(--p1)">' + fmt(pbBalance) + '</div><div class="rbs-sub">Total owed</div></div>'
+      + '</div></div>';
+  } else { runEl.innerHTML = ''; }
+
+  var todayEl = document.getElementById('home-today-projects');
+  if (todayProjs.length > 0) {
+    todayEl.innerHTML = '<div class="section-title">Today\'s projects (' + todayProjs.length + ')</div>'
+      + todayProjs.map(function(p){ return projCard(p, DB.projects.indexOf(p)); }).join('');
+  } else {
+    todayEl.innerHTML = '<div class="card"><div class="empty"><div class="empty-icon">P</div><div class="empty-title">No projects today</div><div class="empty-sub">Tap + to add a new project</div></div></div>';
+  }
+
+  var pendEl = document.getElementById('home-pending-list');
+  pendEl.innerHTML = '';
+  var pending = DB.projects.filter(function(p){ return !p.closed && calcSettlement(p).pendingRecovery > 0; });
+  if (pending.length > 0) {
+    pendEl.innerHTML = '<div class="section-title">Pending recoveries</div>'
+      + pending.map(function(p){
+          var c=calcSettlement(p), idx=DB.projects.indexOf(p);
+          return '<div class="card" style="cursor:pointer;border-left:3px solid var(--r1)" onclick="openProjDetail(' + idx + ')">'
+            + '<div style="display:flex;justify-content:space-between;align-items:center">'
+            + '<div><div style="font-weight:700;font-size:14px">' + p.name + '</div><div class="muted">' + fmtDate(p.date) + '</div></div>'
+            + '<div style="text-align:right"><div style="font-size:22px;font-weight:800;color:var(--r1)">' + fmt(c.pendingRecovery) + '</div><div class="muted">pending</div></div>'
+            + '</div></div>';
+        }).join('');
+  }
+
+  // Draft banner
+  try {
+    var dr = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (dr && (dr.name || dr.value || dr.advance)) {
+      pendEl.innerHTML += '<div class="draft-banner"><span style="font-size:18px">D</span>'
+        + '<div style="flex:1"><div style="font-size:13px;font-weight:700;color:var(--a0)">Draft saved</div><div style="font-size:11px;color:var(--a0);opacity:.7">Tap + to continue</div></div>'
+        + '<button class="btn btn-sm btn-secondary" onclick="openNewProject()">Continue</button></div>';
+    }
+  } catch(e) {}
+
+  if (!DB.lastBackup || (Date.now()-DB.lastBackup) > 7*864e5) {
+    if (DB.projects.length > 0) {
+      pendEl.innerHTML += '<div class="backup-banner" onclick="openBackup()">'
+        + '<span style="font-size:20px;color:var(--a1)">B</span>'
+        + '<div><div style="font-size:13px;font-weight:700;color:var(--a0)">Backup reminder</div><div style="font-size:11px;color:var(--a0);opacity:.7">Last: ' + (DB.lastBackup ? fmtDate(new Date(DB.lastBackup).toISOString().slice(0,10)) : 'Never') + '</div></div></div>';
+    }
+  }
+
+  if (todayProjs.length > 0 && !DB.closedDays.find(function(d){ return d.date===today(); })) {
+    pendEl.innerHTML += '<div class="day-close-banner">'
+      + '<span style="font-size:28px">L</span>'
+      + '<div style="flex:1"><div style="font-weight:800;font-size:15px">Close today\'s business</div><div style="font-size:11px;color:rgba(255,255,255,.5)">Lock and save snapshot</div></div>'
+      + '<button class="btn btn-secondary btn-sm" onclick="closeDay()">Close Day</button></div>';
+  }
+}
+
+// ══════════════════════════════════════════════
+// PROJECT CARD
+// ══════════════════════════════════════════════
+function projCard(p, idx) {
+  var c = calcSettlement(p);
+  var s = getStatus(p);
+  var pct = c.totalInv > 0 ? Math.min(100, Math.round(c.availPool/c.totalInv*100)) : 0;
+  var barClass = pct>=100?'bar-green':pct>50?'bar-amber':'bar-red';
+  return '<div class="proj-card" onclick="openProjDetail(' + idx + ')">'
+    + '<div class="proj-top"><div><div class="proj-name">' + p.name + '</div><div class="proj-meta">' + fmtDate(p.date) + ' &middot; ' + (p.paName||'A') + ' and ' + (p.pbName||'B') + '</div></div>'
+    + '<span class="pill ' + pillClass(s) + '">' + s + '</span></div>'
+    + '<div class="bar-wrap"><div class="bar-row"><span>Recovery ' + pct + '%</span><span>' + fmt(c.availPool) + ' / ' + fmt(c.totalInv) + '</span></div>'
+    + '<div class="bar-track"><div class="bar-fill ' + barClass + '" style="width:' + pct + '%"></div></div></div>'
+    + '<div class="proj-amounts">'
+    + '<div class="proj-amt"><span>Work value</span><strong>' + fmt(p.value) + '</strong></div>'
+    + '<div class="proj-amt"><span>Leftover</span><strong style="color:' + (c.leftover>0?'var(--g2)':'var(--ink3)') + '">' + fmt(c.leftover) + '</strong></div>'
+    + '<div class="proj-amt"><span>Pending</span><strong style="color:' + (c.pendingRecovery>0?'var(--r1)':'var(--ink3)') + '">' + fmt(c.pendingRecovery) + '</strong></div>'
+    + '</div></div>';
+}
+
+function renderProjects() {
+  var q = (document.getElementById('proj-search').value || '').toLowerCase();
+  var list = DB.projects.filter(function(p){
+    if (statusFilter !== 'all' && getStatus(p) !== statusFilter) return false;
+    if (q) return JSON.stringify(p).toLowerCase().indexOf(q) >= 0;
+    return true;
+  });
+  var el = document.getElementById('projects-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-icon">P</div><div class="empty-title">No projects</div><div class="empty-sub">Tap + to create one</div></div>';
+    return;
+  }
+  el.innerHTML = list.map(function(p){ return projCard(p, DB.projects.indexOf(p)); }).join('');
+}
+
+function setFilter(f, el) {
+  statusFilter = f;
+  document.querySelectorAll('#status-filter-tabs .tab').forEach(function(t){ t.classList.remove('active'); });
+  el.classList.add('active');
+  renderProjects();
+}
+
+// ══════════════════════════════════════════════
+// PROJECT DETAIL
+// ══════════════════════════════════════════════
+function openProjDetail(idx) {
+  var p = DB.projects[idx];
+  var c = calcSettlement(p);
+  var s = getStatus(p);
+  var paN = p.paName || 'Partner A';
+  var pbN = p.pbName || 'Partner B';
+
+  var invARows = (p.investmentsA||[]).map(function(i){
+    return '<div class="sum-row"><span class="lbl">' + paN + (i.time?' at '+i.time:'') + (i.note?' - '+i.note:'') + '</span><span class="val">' + fmt(i.amt) + '</span></div>';
+  }).join('');
+  var invBRows = (p.investmentsB||[]).map(function(i){
+    return '<div class="sum-row"><span class="lbl">' + pbN + (i.time?' at '+i.time:'') + (i.note?' - '+i.note:'') + '</span><span class="val">' + fmt(i.amt) + '</span></div>';
+  }).join('');
+  var expByLbl = function(by){ return by==='both'?'Both (50/50)':by==='A'?paN+' paid full':pbN+' paid full'; };
+  var expRows = (p.expenses||[]).map(function(e){
+    return '<div class="sum-row"><span class="lbl">' + e.item + ' <span style="font-size:10px;color:var(--ink4)">(' + expByLbl(e.by) + ')</span></span><span class="val red">-' + fmt(e.amt) + '</span></div>';
+  }).join('');
+  var payRows = (p.payments||[]).map(function(pay){
+    return '<div class="sum-row"><span class="lbl">' + pay.method + (pay.note?' - '+pay.note:'') + ' <span style="font-size:10px;color:var(--ink4)">' + (pay.date||'') + '</span></span><span class="val green">' + fmt(pay.amt) + '</span></div>';
+  }).join('');
+
+  var splitBox = '';
+  if (c.leftover > 0) {
+    splitBox = '<div style="text-align:center;background:var(--g5);border-radius:8px;padding:14px;margin-top:8px">'
+      + '<div style="font-size:11px;color:var(--g2);font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">Equal split (50 / 50)</div>'
+      + '<div style="font-size:38px;font-weight:800;color:var(--g2);letter-spacing:-1.5px">' + fmt(c.leftover/2) + ' each</div>'
+      + '<div style="font-size:12px;color:var(--g2);opacity:.6;margin-top:4px">' + fmt(c.leftover) + ' divided by 2</div></div>';
+  } else if (c.recoveredFull) {
+    splitBox = '<div style="text-align:center;background:var(--surf2);border-radius:8px;padding:12px;margin-top:8px;font-size:13px;color:var(--ink3)">Break even - no leftover</div>';
+  }
+
+  var expAdjBox = '';
+  if (c.totalExp > 0) {
+    expAdjBox = '<div style="background:var(--surf2);border-radius:8px;padding:10px 12px;margin-top:6px;font-size:12px">'
+      + '<div style="font-weight:700;color:var(--ink2);margin-bottom:6px">Expense adjustment per partner</div>'
+      + '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--ink3)">' + paN + '</span><span style="font-weight:700;color:' + (c.paExpAdj>=0?'var(--g2)':'var(--r1)') + '">' + (c.paExpAdj>=0?'+':'') + fmt(c.paExpAdj) + '</span></div>'
+      + '<div style="display:flex;justify-content:space-between"><span style="color:var(--ink3)">' + pbN + '</span><span style="font-weight:700;color:' + (c.pbExpAdj>=0?'var(--p1)':'var(--r1)') + '">' + (c.pbExpAdj>=0?'+':'') + fmt(c.pbExpAdj) + '</span></div>'
+      + '<div style="font-size:11px;color:var(--ink4);margin-top:6px">+ means overpaid and gets reimbursed. - means underpaid and deducted from profit.</div>'
+      + '</div>';
+  }
+
+  var html = '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px">'
+    + '<div><div style="font-size:20px;font-weight:800">' + p.name + '</div><div class="muted">' + fmtDate(p.date) + '</div></div>'
+    + '<span class="pill ' + pillClass(s) + '">' + s + '</span></div>'
+    + (c.unusedAdvance>0 ? '<div class="notice success"><span class="notice-icon">i</span>' + fmt(c.unusedAdvance) + ' unspent advance included as profit.</div>' : '')
+    + (c.pendingRecovery>0 ? '<div class="notice danger"><span class="notice-icon">!</span>Pending: ' + fmt(c.pendingRecovery) + ' - profit split is locked</div>' : '')
+    + (c.recoveredFull&&c.leftover>0 ? '<div class="notice success"><span class="notice-icon">v</span>Splitting ' + fmt(c.leftover) + ' equally - ' + fmt(c.leftover/2) + ' each</div>' : '')
+    + (c.recoveredFull&&c.leftover===0 ? '<div class="notice info"><span class="notice-icon">i</span>Break even - investments fully recovered</div>' : '')
+    + '<div class="section-title">Settlement steps</div>'
+    + '<div class="step-flow">'
+    + '<div class="step ok"><div class="step-num">1</div><div class="step-body"><div class="step-title">Total money received</div><div class="step-val">' + fmt(c.totalReceived) + '</div><div class="step-sub">Advance ' + fmt(c.advance) + ' + Payments ' + fmt(c.directPayments) + '</div></div></div>'
+    + '<div class="step neutral"><div class="step-num">2</div><div class="step-body"><div class="step-title">Partner money to return</div><div class="step-val">' + fmt(c.totalInv) + '</div><div class="step-sub">' + paN + ' ' + fmt(c.paInv) + ' + ' + pbN + ' ' + fmt(c.pbInv) + (c.totalExp>0?' + Exp '+fmt(c.totalExp):'') + '</div></div></div>'
+    + '<div class="step ' + (c.pendingRecovery>0?'danger':'ok') + '"><div class="step-num">3</div><div class="step-body"><div class="step-title">Pending recovery</div><div class="step-val">' + (c.pendingRecovery>0?fmt(c.pendingRecovery):'None - all recovered') + '</div></div></div>'
+    + '<div class="step ' + (c.leftover>0?'ok':'locked') + '"><div class="step-num">4</div><div class="step-body"><div class="step-title">Leftover profit</div><div class="step-val">' + (c.recoveredFull?fmt(c.leftover):'Locked') + '</div></div></div>'
+    + '<div class="step ' + (c.leftover>0?'ok':'locked') + '"><div class="step-num">5</div><div class="step-body"><div class="step-title">Equal split (50/50)</div><div class="step-val">' + (c.recoveredFull?fmt(c.leftover/2)+' each':'Locked') + '</div></div></div>'
+    + '</div>'
+    + '<div class="section-title">Each partner gets</div>'
+    + '<div class="partner-grid">'
+    + '<div class="partner-box pa-box"><div class="p-name">' + paN + '</div><div class="p-invest">Invested ' + fmt(c.paInv) + '</div>'
+    + (p.withdrawnA>0?'<div style="font-size:10px;color:var(--r1);margin-bottom:3px">Withdrew ' + fmt(p.withdrawnA) + '</div>':'')
+    + '<div class="p-amt">' + fmt(c.paFinal) + '</div>'
+    + '<div class="p-note">Inv ' + fmt(c.paInvReturn) + ' + Profit ' + fmt(c.paLeftover) + (c.paExpAdj>0?'<br>+ Reimb '+fmt(c.paExpAdj):c.paExpAdj<0?'<br>- Exp share '+fmt(Math.abs(c.paExpAdj)):'') + '</div></div>'
+    + '<div class="partner-box pb-box"><div class="p-name">' + pbN + '</div><div class="p-invest">Invested ' + fmt(c.pbInv) + '</div>'
+    + (p.withdrawnB>0?'<div style="font-size:10px;color:var(--r1);margin-bottom:3px">Withdrew ' + fmt(p.withdrawnB) + '</div>':'')
+    + '<div class="p-amt">' + fmt(c.pbFinal) + '</div>'
+    + '<div class="p-note">Inv ' + fmt(c.pbInvReturn) + ' + Profit ' + fmt(c.pbLeftover) + (c.pbExpAdj>0?'<br>+ Reimb '+fmt(c.pbExpAdj):c.pbExpAdj<0?'<br>- Exp share '+fmt(Math.abs(c.pbExpAdj)):'') + '</div></div>'
+    + '</div>'
+    + '<div class="section-title">Money breakdown</div>'
+    + '<div class="card">'
+    + '<div class="sum-row"><span class="lbl">Customer advance</span><span class="val">' + fmt(c.advance) + '</span></div>'
+    + '<div class="sum-row"><span class="lbl">Spent on materials</span><span class="val">-' + fmt(c.advanceSpent) + '</span></div>'
+    + (c.unusedAdvance>0?'<div class="sum-row"><span class="lbl" style="color:var(--g2)">Unspent advance (profit)</span><span class="val green">+' + fmt(c.unusedAdvance) + '</span></div>':'')
+    + '<div class="sum-row"><span class="lbl">Customer payments</span><span class="val green">+' + fmt(c.directPayments) + '</span></div>'
+    + '<div class="sum-total"><span class="lbl">Total received</span><span class="val">' + fmt(c.totalReceived) + '</span></div>'
+    + '<div style="height:8px"></div>'
+    + '<div class="sum-row"><span class="lbl">' + paN + ' invested</span><span class="val">' + fmt(c.paInv) + '</span></div>'
+    + '<div class="sum-row"><span class="lbl">' + pbN + ' invested</span><span class="val">' + fmt(c.pbInv) + '</span></div>'
+    + '<div class="sum-row"><span class="lbl">- Materials cost</span><span class="val">' + fmt(c.advanceSpent) + '</span></div>'
+    + '<div class="sum-row"><span class="lbl">- Investments returned</span><span class="val">' + fmt(c.partnerInv) + '</span></div>'
+    + (c.totalExp>0?'<div class="sum-row"><span class="lbl" style="color:var(--r1)">- Business expenses</span><span class="val red">-' + fmt(c.totalExp) + '</span></div>':'')
+    + '<div class="sum-total" style="margin-top:4px"><span class="lbl" style="color:var(--g2)">Leftover profit</span><span class="val" style="color:var(--g2);font-size:22px">' + fmt(c.leftover) + '</span></div>'
+    + expAdjBox + splitBox + '</div>'
+    + (invARows||invBRows||expRows?'<div class="section-title">Investment timeline</div><div class="card">' + invARows + invBRows + expRows + '</div>':'')
+    + (payRows?'<div class="section-title">Payment history</div><div class="card">' + payRows + '</div>':'')
+    + '<div class="section-title">Actions</div>'
+    + '<button class="btn btn-secondary btn-full" onclick="openEditProject(' + idx + ')">Edit Project</button>'
+    + (!p.closed
+        ? '<button class="btn btn-primary btn-full" onclick="openAddPayment(' + idx + ')">+ Add Customer Payment</button>'
+          + ((s==='Fully Settled'||s==='Partially Settled')?'<button class="btn btn-secondary btn-full" onclick="closeProject(' + idx + ')">Close and Lock Project</button>':'')
+          + '<button class="btn btn-danger btn-full" onclick="markLoss(' + idx + ')">Mark as Loss</button>'
+        : '<div class="notice info"><span class="notice-icon">L</span>Project closed. Calculations are locked.</div>')
+    + '<button class="btn btn-secondary btn-full" style="margin-top:4px" onclick="deleteProject(' + idx + ')">Delete Project</button>';
+
+  document.getElementById('proj-detail-content').innerHTML = html;
+  openModal('modal-project-detail');
+}
+
+function closeProject(idx) {
+  DB.projects[idx].closed = true; DB.projects[idx].closedAt = today();
+  saveDB(); closeModal('modal-project-detail'); toast('Project closed!', 'success'); renderHome();
+}
+function markLoss(idx) { DB.projects[idx].isLoss = true; saveDB(); openProjDetail(idx); }
+function deleteProject(idx) {
+  if (!confirm('Delete this project? Cannot be undone.')) return;
+  DB.projects.splice(idx, 1); saveDB();
+  closeModal('modal-project-detail'); toast('Project deleted', 'danger'); renderHome();
+}
+
+// ══════════════════════════════════════════════
+// NEW PROJECT - DRAFT SYSTEM
+// ══════════════════════════════════════════════
+function saveDraft() {
+  var el = function(id){ return document.getElementById(id); };
+  var draft = {
+    name: el('np-name').value, date: el('np-date').value,
+    value: el('np-value').value, advance: el('np-advance').value,
+    finalPayment: el('np-final-payment').value, advanceSpent: el('np-advance-spent').value,
+    paName: el('np-pa-name').value, pbName: el('np-pb-name').value,
+    paDrawn: el('np-pa-drawn').value, pbDrawn: el('np-pb-drawn').value,
+    invA: invA, invB: invB, expenses: expenses
+  };
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  var b = document.getElementById('fab-draft-badge');
+  if (b) b.style.display = 'block';
+}
+
+function loadDraft() {
+  try {
+    var raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return false;
+    var d = JSON.parse(raw);
+    var el = function(id){ return document.getElementById(id); };
+    el('np-name').value = d.name||''; el('np-date').value = d.date||today();
+    el('np-value').value = d.value||''; el('np-advance').value = d.advance||'';
+    el('np-final-payment').value = d.finalPayment||''; el('np-advance-spent').value = d.advanceSpent||'';
+    el('np-pa-name').value = d.paName||'Partner A'; el('np-pb-name').value = d.pbName||'Partner B';
+    el('np-pa-drawn').value = d.paDrawn||''; el('np-pb-drawn').value = d.pbDrawn||'';
+    invA = (d.invA&&d.invA.length) ? d.invA : [{}];
+    invB = (d.invB&&d.invB.length) ? d.invB : [{}];
+    expenses = d.expenses||[];
+    return !!(d.name||d.value||d.advance);
+  } catch(e) { return false; }
+}
+
+function clearDraft() {
+  if (!confirm('Clear all entered data and start fresh?')) return;
+  localStorage.removeItem(DRAFT_KEY);
+  invA = [{}]; invB = [{}]; expenses = [];
+  editingProjectIdx = -1;
+  finalPaymentManuallyEdited = false;
+  var el = function(id){ return document.getElementById(id); };
+  el('np-date').value = today(); el('np-name').value = ''; el('np-value').value = '';
+  el('np-advance').value = ''; el('np-final-payment').value = ''; el('np-advance-spent').value = '';
+  el('np-pa-name').value = 'Partner A'; el('np-pb-name').value = 'Partner B';
+  el('np-pa-drawn').value = ''; el('np-pb-drawn').value = '';
+  renderInvRows('A'); renderInvRows('B'); renderExpRows();
+  el('live-calc-panel').innerHTML = '';
+  var b = document.getElementById('fab-draft-badge'); if (b) b.style.display = 'none';
+  toast('Cleared! Start fresh.', 'info');
+}
+
+function openNewProject() {
+  editingProjectIdx = -1;
+  finalPaymentManuallyEdited = false;
+  document.querySelector('#modal-new-project .modal-title').textContent = 'New Project';
+  document.getElementById('create-proj-btn').textContent = 'Create Project';
+  var hasDraft = loadDraft();
+  renderInvRows('A'); renderInvRows('B'); renderExpRows();
+  if (!hasDraft) {
+    document.getElementById('np-date').value = today();
+    document.getElementById('live-calc-panel').innerHTML = '';
+  } else {
+    liveCalc();
+    toast('Draft restored', 'info');
+  }
+  openModal('modal-new-project');
+}
+
+// ══════════════════════════════════════════════
+// INVESTMENT ROWS
+// ══════════════════════════════════════════════
+function renderInvRows(who) {
+  var arr = who === 'A' ? invA : invB;
+  var el = document.getElementById('p' + who.toLowerCase() + '-inv-list');
+  var html = '';
+  for (var i = 0; i < arr.length; i++) {
+    var inv = arr[i];
+    html += '<div class="inv-row-box">'
+      + '<div class="input-row" style="margin-bottom:6px">'
+      + '<input type="number" placeholder="Rs Amount" value="' + (inv.amt||'') + '" min="0" data-who="' + who + '" data-idx="' + i + '" data-field="amt" oninput="setInv(this)" style="border:1px solid var(--brd2);border-radius:var(--rsm);padding:10px 12px;font-size:15px;background:var(--surf);color:var(--ink)">'
+      + '<input type="text" placeholder="Note (e.g. Morning)" value="' + (inv.note||'') + '" data-who="' + who + '" data-idx="' + i + '" data-field="note" oninput="setInv(this)" style="border:1px solid var(--brd2);border-radius:var(--rsm);padding:10px 12px;font-size:15px;background:var(--surf);color:var(--ink)">'
+      + '</div><div class="input-row">'
+      + '<input type="time" value="' + (inv.time||'') + '" data-who="' + who + '" data-idx="' + i + '" data-field="time" onchange="setInv(this)" style="border:1px solid var(--brd2);border-radius:var(--rsm);padding:10px 12px;font-size:15px;background:var(--surf);color:var(--ink)">'
+      + (arr.length > 1 ? '<button class="btn btn-danger btn-sm" onclick="removeInv(\'' + who + '\',' + i + ')">Remove</button>' : '<div></div>')
+      + '</div></div>';
+  }
+  el.innerHTML = html;
+}
+
+function setInv(el) {
+  var who = el.getAttribute('data-who');
+  var idx = parseInt(el.getAttribute('data-idx'));
+  var field = el.getAttribute('data-field');
+  var arr = who === 'A' ? invA : invB;
+  if (arr[idx]) arr[idx][field] = el.value;
+  liveCalc(); saveDraft();
+}
+
+function addInvRow(who) {
+  if (who === 'A') invA.push({});
+  else invB.push({});
+  renderInvRows(who);
+}
+
+function removeInv(who, i) {
+  if (who === 'A') invA.splice(i, 1);
+  else invB.splice(i, 1);
+  renderInvRows(who); liveCalc(); saveDraft();
+}
+
+// ══════════════════════════════════════════════
+// EXPENSE ROWS
+// ══════════════════════════════════════════════
+function syncExpCat() {
+  var cat = document.getElementById('exp-cat-input').value;
+  if (cat) document.getElementById('exp-item-input').value = cat;
+}
+
+function expByLabel(by) {
+  if (by === 'both') return 'Both paid (50/50)';
+  if (by === 'A') return 'A paid full - B owes half';
+  return 'B paid full - A owes half';
+}
+
+function renderExpRows() {
+  var el = document.getElementById('new-exp-list');
+  if (!expenses.length) { el.innerHTML = ''; return; }
+  var total = expenses.reduce(function(s,e){ return s+(+e.amt||0); }, 0);
+  var html = '<div class="exp-list">';
+  for (var i = 0; i < expenses.length; i++) {
+    var e = expenses[i];
+    var col = e.by==='both'?'var(--ink3)':e.by==='A'?'var(--b1)':'var(--p1)';
+    html += '<div class="exp-item">'
+      + '<div class="exp-info"><div class="exp-name">' + e.item + '</div>'
+      + '<div class="exp-meta" style="color:' + col + '">' + expByLabel(e.by) + '</div></div>'
+      + '<div style="display:flex;align-items:center;gap:8px">'
+      + '<span style="font-weight:700;color:var(--r1)">-' + fmt(e.amt) + '</span>'
+      + '<button class="exp-del" onclick="removeExp(' + i + ')">x</button>'
+      + '</div></div>';
+  }
+  html += '</div><div style="text-align:right;font-size:12px;color:var(--r1);font-weight:700;margin-top:4px">Total expenses: -' + fmt(total) + '</div>';
+  el.innerHTML = html;
+}
+
+function removeExp(i) {
+  expenses.splice(i, 1); renderExpRows(); liveCalc(); saveDraft();
+}
+
+function addExpenseRow() {
+  var cat = document.getElementById('exp-cat-input').value;
+  var custom = document.getElementById('exp-item-input').value.trim();
+  var item = custom || cat;
+  var amt = +document.getElementById('exp-amt-input').value || 0;
+  var by = document.getElementById('exp-by-input').value;
+  if (!item) { toast('Select a category or type a name', 'warn'); return; }
+  if (!amt) { toast('Enter amount', 'warn'); return; }
+  expenses.push({ item: item, amt: amt, by: by });
+  document.getElementById('exp-cat-input').value = '';
+  document.getElementById('exp-item-input').value = '';
+  document.getElementById('exp-amt-input').value = '';
+  renderExpRows(); liveCalc(); saveDraft();
+}
+
+// ══════════════════════════════════════════════
+// CREATE PROJECT
+// ══════════════════════════════════════════════
+function createProject() {
+  var name = document.getElementById('np-name').value.trim();
+  if (!name) { toast('Project name is required', 'warn'); return; }
+  var advance = +document.getElementById('np-advance').value || 0;
+  var advSpentRaw = document.getElementById('np-advance-spent').value;
+  var finalPay = +document.getElementById('np-final-payment').value || 0;
+
+  var proj = {
+    id: Date.now(),
+    name: name,
+    date: document.getElementById('np-date').value || today(),
+    value: +document.getElementById('np-value').value || 0,
+    advance: advance,
+    advanceSpent: advSpentRaw !== '' ? +advSpentRaw : null,
+    paName: document.getElementById('np-pa-name').value.trim() || 'Partner A',
+    pbName: document.getElementById('np-pb-name').value.trim() || 'Partner B',
+    investmentsA: invA.filter(function(i){ return +i.amt > 0; }).map(function(i){ return {amt:+i.amt,note:i.note||'',time:i.time||''}; }),
+    investmentsB: invB.filter(function(i){ return +i.amt > 0; }).map(function(i){ return {amt:+i.amt,note:i.note||'',time:i.time||''}; }),
+    expenses: expenses.slice(),
+    payments: [],
+    withdrawnA: +document.getElementById('np-pa-drawn').value || 0,
+    withdrawnB: +document.getElementById('np-pb-drawn').value || 0,
+    closed: false, isLoss: false,
+    createdAt: new Date().toISOString()
+  };
+
+  if (finalPay > 0) {
+    proj.payments.push({ amt: finalPay, method: 'Cash', note: 'Final payment', date: proj.date });
+  }
+
+  DB.projects.push(proj);
+  saveDB();
+  localStorage.removeItem(DRAFT_KEY);
+  var b = document.getElementById('fab-draft-badge'); if (b) b.style.display = 'none';
+  closeModal('modal-new-project');
+  toast('Project created!', 'success');
+  renderHome();
+}
+
+// ══════════════════════════════════════════════
+// PAYMENTS
+// ══════════════════════════════════════════════
+function openAddPayment(idx) {
+  document.getElementById('pay-proj-idx').value = idx;
+  document.getElementById('pay-amount').value = '';
+  document.getElementById('pay-note').value = '';
+  payMethod = 'Cash';
+  document.querySelectorAll('.pay-chip').forEach(function(c,i){ c.classList.toggle('active', i===0); });
+  closeModal('modal-project-detail');
+  openModal('modal-add-payment');
+}
+function setPayMethod(m, el) {
+  payMethod = m;
+  document.querySelectorAll('.pay-chip').forEach(function(c){ c.classList.remove('active'); });
+  el.classList.add('active');
+}
+function submitPayment() {
+  var idx = +document.getElementById('pay-proj-idx').value;
+  var amt = +document.getElementById('pay-amount').value || 0;
+  var note = document.getElementById('pay-note').value.trim();
+  if (!amt) { toast('Enter payment amount', 'warn'); return; }
+  DB.projects[idx].payments = DB.projects[idx].payments || [];
+  DB.projects[idx].payments.push({ amt: amt, method: payMethod, note: note, date: today() });
+  saveDB();
+  closeModal('modal-add-payment');
+  toast(fmt(amt) + ' added', 'success');
+  openProjDetail(idx);
+}
+
+// ══════════════════════════════════════════════
+// CLOSE DAY
+// ══════════════════════════════════════════════
+function closeDay() {
+  var snap = DB.projects.filter(function(p){ return p.date===today(); }).map(function(p){
+    return { name:p.name, paName:p.paName, pbName:p.pbName, calc:calcSettlement(p), status:getStatus(p) };
+  });
+  DB.closedDays.push({ date: today(), snapshot: snap, closedAt: new Date().toISOString() });
+  saveDB(); toast('Day closed! Snapshot saved.', 'success'); renderHome();
+}
+
+// ══════════════════════════════════════════════
+// ANALYTICS
+// ══════════════════════════════════════════════
+function renderAnalytics() {
+  var thisMonth = DB.projects.filter(function(p){ return p.date && p.date.slice(0,7)===today().slice(0,7); });
+  var mInv=0,mRecv=0,mLeft=0,mPend=0;
+  thisMonth.forEach(function(p){ var c=calcSettlement(p); mInv+=c.totalInv; mRecv+=c.totalReceived; mLeft+=c.leftover; mPend+=c.pendingRecovery; });
+  document.getElementById('analytics-summary').innerHTML =
+    '<div class="metric"><div class="metric-label">Month invested</div><div class="metric-val blue">' + fmt(mInv) + '</div></div>'
+    + '<div class="metric"><div class="metric-label">Month received</div><div class="metric-val green">' + fmt(mRecv) + '</div></div>'
+    + '<div class="metric"><div class="metric-label">Total leftover</div><div class="metric-val green">' + fmt(mLeft) + '</div></div>'
+    + '<div class="metric"><div class="metric-label">Pending</div><div class="metric-val' + (mPend>0?' red':'') + '">' + fmt(mPend) + '</div></div>';
+
+  var last14 = [];
+  for (var i=13; i>=0; i--) { var d=new Date(); d.setDate(d.getDate()-i); last14.push(d.toISOString().slice(0,10)); }
+  var td = last14.map(function(date){
+    var ps = DB.projects.filter(function(p){ return p.date===date; });
+    return { date:date, inv:ps.reduce(function(s,p){return s+calcSettlement(p).totalInv;},0), recv:ps.reduce(function(s,p){return s+calcSettlement(p).totalReceived;},0) };
+  });
+
+  if (trendChart) { trendChart.destroy(); trendChart = null; }
+  trendChart = new Chart(document.getElementById('chart-trend'), {
+    type: 'bar',
+    data: { labels: td.map(function(d){return d.date.slice(5);}),
+      datasets: [
+        { label:'Invested', data:td.map(function(d){return Math.round(d.inv);}), backgroundColor:'#93c5fd', borderRadius:4 },
+        { label:'Received', data:td.map(function(d){return Math.round(d.recv);}), backgroundColor:'#4ade80', borderRadius:4 }
+      ]},
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{display:false}},
+      scales:{ x:{grid:{display:false},ticks:{font:{size:10},maxRotation:45}}, y:{grid:{color:'rgba(0,0,0,0.06)'},ticks:{font:{size:10},callback:function(v){return 'Rs'+(v>=1000?Math.round(v/1000)+'k':v);}}} }}
+  });
+
+  var top = DB.projects.slice().sort(function(a,b){return (b.value||0)-(a.value||0);}).slice(0,5);
+  document.getElementById('top-projects').innerHTML = top.map(function(p){
+    var c=calcSettlement(p);
+    return '<div class="card" style="padding:11px 13px">'
+      + '<div style="display:flex;justify-content:space-between"><div style="font-weight:700;font-size:14px">' + p.name + '</div><div style="font-weight:700;color:var(--g2)">' + fmt(p.value) + '</div></div>'
+      + '<div style="display:flex;gap:12px;margin-top:4px;font-size:11px;color:var(--ink3)">'
+      + '<span>Inv ' + fmt(c.totalInv) + '</span><span>Recv ' + fmt(c.totalReceived) + '</span>'
+      + '<span style="color:' + (c.leftover>0?'var(--g2)':'var(--ink3)') + '">Left ' + fmt(c.leftover) + '</span></div></div>';
+  }).join('') || '<div class="empty"><div class="empty-sub">No projects yet</div></div>';
+}
+
+// ══════════════════════════════════════════════
+// HISTORY
+// ══════════════════════════════════════════════
+function setHistFilter(f, el) {
+  histFilter = f;
+  document.querySelectorAll('#page-history .tab').forEach(function(t){ t.classList.remove('active'); });
+  el.classList.add('active');
+  renderHistory();
+}
+
+function renderHistory() {
+  var q = (document.getElementById('hist-search').value || '').toLowerCase();
+  var closedEl = document.getElementById('daily-close-history');
+  if (histFilter==='closed'||histFilter==='all') {
+    var closed = DB.closedDays.slice().reverse();
+    closedEl.innerHTML = closed.length
+      ? '<div class="section-title">Closed days</div>' + closed.map(function(d){
+          var totI=0,totR=0,totL=0;
+          (d.snapshot||[]).forEach(function(p){ if(p.calc){totI+=p.calc.totalInv||0;totR+=p.calc.totalReceived||0;totL+=p.calc.leftover||0;} });
+          return '<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><div style="font-weight:700;font-size:15px">' + fmtDate(d.date) + '</div><span style="font-size:11px;color:var(--ink3)">' + (d.snapshot||[]).length + ' projects</span></div>'
+            + '<div class="sum-row"><span class="lbl">Invested</span><span class="val">' + fmt(totI) + '</span></div>'
+            + '<div class="sum-row"><span class="lbl">Received</span><span class="val green">' + fmt(totR) + '</span></div>'
+            + '<div class="sum-row"><span class="lbl">Each partner gets</span><span class="val green" style="font-size:16px">' + fmt(totL/2) + '</span></div></div>';
+        }).join('')
+      : '';
+  } else { closedEl.innerHTML = ''; }
+
+  var projs = DB.projects.slice();
+  var now = new Date();
+  if (histFilter==='today') projs = projs.filter(function(p){ return p.date===today(); });
+  else if (histFilter==='week') projs = projs.filter(function(p){ return p.date&&(now-new Date(p.date+'T00:00:00'))<7*864e5; });
+  else if (histFilter==='month') projs = projs.filter(function(p){ return p.date&&p.date.slice(0,7)===today().slice(0,7); });
+  else if (histFilter==='closed') projs = projs.filter(function(p){ return p.closed; });
+  if (q) projs = projs.filter(function(p){ return JSON.stringify(p).toLowerCase().indexOf(q)>=0; });
+  projs = projs.reverse();
+
+  var histEl = document.getElementById('history-timeline');
+  if (!projs.length) { histEl.innerHTML = '<div class="empty"><div class="empty-icon">L</div><div class="empty-title">No history</div></div>'; return; }
+  histEl.innerHTML = '<div class="section-title">Project timeline</div>' + projs.map(function(p, i){
+    var c=calcSettlement(p), s=getStatus(p), idx=DB.projects.indexOf(p);
+    var dotCls = s==='Loss'?'loss':s==='Closed'?'closed':s==='Partially Settled'?'partial':'';
+    return '<div class="tl-item" onclick="openProjDetail(' + idx + ');openModal(\'modal-project-detail\')">'
+      + '<div class="tl-dot-col"><div class="tl-dot ' + dotCls + '"></div>' + (i<projs.length-1?'<div class="tl-line"></div>':'') + '</div>'
+      + '<div class="tl-content"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px"><div class="tl-name">' + p.name + '</div><span class="pill ' + pillClass(s) + '">' + s + '</span></div>'
+      + '<div class="tl-date">' + fmtDate(p.date) + ' &middot; ' + (p.paName||'A') + ' and ' + (p.pbName||'B') + '</div>'
+      + '<div class="tl-row"><span>Inv ' + fmt(c.totalInv) + '</span><span>Recv ' + fmt(c.totalReceived) + '</span>'
+      + '<span style="color:' + (c.pendingRecovery>0?'var(--r1)':c.leftover>0?'var(--g2)':'var(--ink3)') + '">'
+      + (c.pendingRecovery>0?'Pending '+fmt(c.pendingRecovery):c.leftover>0?'Left '+fmt(c.leftover):'Break even') + '</span></div></div></div>';
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// BACKUP
+// ══════════════════════════════════════════════
+function openBackup() { openModal('modal-backup'); }
+function exportData() {
+  var blob = new Blob([JSON.stringify(DB, null, 2)], {type:'application/json'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fbs-backup-' + today() + '.json'; a.click();
+  DB.lastBackup = Date.now(); saveDB(); toast('Backup exported!', 'success');
+}
+function exportCSV() {
+  var rows = [['Project','Date','Status','Partner A','Partner B','Work Value','Investment','Received','Leftover','Each Partner','Pending']];
+  DB.projects.forEach(function(p){
+    var c=calcSettlement(p);
+    rows.push([p.name,p.date,getStatus(p),p.paName||'A',p.pbName||'B',p.value||0,Math.round(c.totalInv),Math.round(c.totalReceived),Math.round(c.leftover),Math.round(c.leftover/2),Math.round(c.pendingRecovery)]);
+  });
+  var blob = new Blob([rows.map(function(r){return r.join(',');}).join('\n')], {type:'text/csv'});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'fbs-export-' + today() + '.csv'; a.click();
+  toast('CSV exported!', 'success');
+}
+function importData(e) {
+  var file = e.target.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var imp = JSON.parse(ev.target.result);
+      if (!imp.projects) throw new Error('bad');
+      DB = { projects: imp.projects||[], closedDays: imp.closedDays||[], lastBackup: imp.lastBackup||null };
+      saveDB(); closeModal('modal-backup'); toast('Backup restored!', 'success'); renderHome();
+    } catch(err) { toast('Invalid backup file', 'danger'); }
+  };
+  reader.readAsText(file);
+}
+
+// ══════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════
+function openModal(id) { var el=document.getElementById(id); el.style.display='flex'; setTimeout(function(){el.classList.add('open');},10); }
+function closeModal(id) { var el=document.getElementById(id); el.classList.remove('open'); setTimeout(function(){el.style.display='none';},220); }
+document.querySelectorAll('.modal-overlay').forEach(function(o){
+  o.addEventListener('click', function(e){ if(e.target===o) closeModal(o.id); });
+});
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+var _tt;
+function toast(msg, type) {
+  var box=document.getElementById('toast-box'), inner=document.getElementById('toast-inner');
+  var colors = {success:'#14532d',danger:'#7f1d1d',warn:'#78350f',info:'#1e3a5f'};
+  inner.style.background = colors[type] || '#111';
+  inner.textContent = msg; box.style.display = 'block';
+  clearTimeout(_tt); _tt = setTimeout(function(){box.style.display='none';}, 3000);
+}
+
+// ══════════════════════════════════════════════
+// EXIT CONFIRMATION
+// ══════════════════════════════════════════════
+var exitDialogVisible = false;
+
+function showExitDialog() {
+  exitDialogVisible = true;
+  var el = document.getElementById('exit-dialog-overlay');
+  el.style.display = 'flex';
+  el.style.alignItems = 'center';
+  el.style.justifyContent = 'center';
+  // Push one more state so the NEXT back press also hits popstate
+  // (and we can catch it to either stay or exit)
+  history.pushState({ page: 'exit-confirm' }, '');
+}
+
+function hideExitDialog() {
+  exitDialogVisible = false;
+  document.getElementById('exit-dialog-overlay').style.display = 'none';
+}
+
+function confirmExit() {
+  // Remove listener so next history.back() actually exits
+  window.removeEventListener('popstate', onBackButton);
+  hideExitDialog();
+  // Go back twice: once for 'exit-confirm' state, once for 'app' state
+  // This gets us to the real previous page (before the app), closing it
+  history.go(-2);
+}
+
+function onBackButton(e) {
+  // If exit dialog is already showing and user presses back again — exit
+  if (exitDialogVisible) {
+    hideExitDialog();
+    // Don't push new state — let next back go through naturally
+    window.removeEventListener('popstate', onBackButton);
+    history.back();
+    return;
+  }
+
+  // If a modal is open — close the modal instead
+  var openModalEl = document.querySelector('.modal-overlay.open');
+  if (openModalEl) {
+    closeModal(openModalEl.id);
+    // Re-push state so back button is caught again
+    history.pushState({ page: 'app' }, '');
+    return;
+  }
+
+  // On home page with no modals — show exit dialog
+  showExitDialog();
+}
+
+// Push initial history state so Android back button triggers popstate
+history.pushState({ page: 'app' }, '');
+window.addEventListener('popstate', onBackButton);
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+loadDB();
+document.getElementById('today-label').textContent = fmtDate(today());
+try {
+  var _dr = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+  if (_dr && (_dr.name || _dr.value || _dr.advance)) {
+    var _b = document.getElementById('fab-draft-badge'); if (_b) _b.style.display = 'block';
+  }
+} catch(e) {}
+renderHome();
+</script>
+
+<!-- EXIT CONFIRMATION DIALOG -->
+<div id="exit-dialog-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.65);z-index:9999;justify-content:center;align-items:center;">
+  <div style="background:var(--surf);border-radius:20px;padding:32px 24px 24px;width:calc(100% - 40px);max-width:320px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.4);">
+    <div style="font-size:48px;margin-bottom:12px;line-height:1;">&#9888;</div>
+    <div style="font-size:20px;font-weight:800;color:var(--ink);margin-bottom:8px;">Exit App?</div>
+    <div style="font-size:14px;color:var(--ink3);margin-bottom:28px;line-height:1.6;">All your data is saved.<br>Are you sure you want to exit?</div>
+    <div style="display:flex;gap:12px;">
+      <button onclick="hideExitDialog()" style="flex:1;padding:14px 10px;border-radius:12px;border:1.5px solid var(--brd2);background:var(--surf2);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">
+        &#10006; No, Stay
+      </button>
+      <button onclick="confirmExit()" style="flex:1;padding:14px 10px;border-radius:12px;border:none;background:#dc2626;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;">
+        &#10003; Yes, Exit
+      </button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
